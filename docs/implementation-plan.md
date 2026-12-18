@@ -19,7 +19,11 @@ enforcement run in the kernel.
 This is a plan, not an implementation status report. The public repository is
 https://github.com/ikshita22/ebpf-agent, with the local project checkout at
 `D:\PROJECTS\ebpf-agent`. Repository and documentation setup do not complete
-Phase 0; Linux capabilities have not yet been verified.
+Phase 0 by themselves.
+
+Current local progress (2026-12-18): the isolated Linux VM passed the
+[capability gate](linux-vm.md), and the native sensor/collector passed
+[Phase 1 acceptance](phase-1.md). Later phases remain unimplemented.
 
 ## Delivery rules
 
@@ -280,6 +284,7 @@ after the core agent, not before it.
    the authorized local checkout at `D:\PROJECTS\ebpf-agent`.
 2. An isolated Ubuntu VM/Linux host for privileged kernel validation, with a
    recovery path and explicit permission for setup or reboot changes when needed.
-   This Linux environment and its capabilities remain unverified.
+   The local isolated VM has passed the initial capability checks; any
+   replacement environment must be verified independently.
 
 No phase is considered complete merely because its code has been written.

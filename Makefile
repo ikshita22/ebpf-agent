@@ -1,0 +1,38 @@
+ifneq ($(shell uname -m),x86_64)
+$(error The initial sensor supports native x86_64 Linux only)
+endif
+
+BUILD := .local-vm/build
+CC := gcc
+CLANG := clang
+ARCH_INCLUDE := /usr/include/$(shell $(CC) -dumpmachine)
+CFLAGS := -O2 -g -Wall -Wextra -Werror
+LIBBPF := $(shell pkg-config --cflags --libs libbpf)
+
+.PHONY: all clean test
+all: $(BUILD)/collector
+
+$(BUILD):
+	mkdir -p $@
+
+$(BUILD)/vmlinux.h: | $(BUILD)
+	bpftool btf dump file /sys/kernel/btf/vmlinux format c > $@.tmp
+	mv $@.tmp $@
+
+$(BUILD)/sensor.bpf.o: src/sensor.bpf.c include/event.h $(BUILD)/vmlinux.h
+	$(CLANG) -O2 -g -Wall -Werror -target bpf -D__TARGET_ARCH_x86 \
+		-I$(BUILD) -Iinclude -I$(ARCH_INCLUDE) -c $< -o $@
+
+$(BUILD)/sensor.skel.h: $(BUILD)/sensor.bpf.o
+	bpftool gen skeleton $< > $@.tmp
+	mv $@.tmp $@
+
+$(BUILD)/collector: src/collector.c include/event.h $(BUILD)/sensor.skel.h
+	$(CC) $(CFLAGS) -Iinclude -I$(BUILD) $< -o $@ $(LIBBPF)
+
+test: all
+	python3 tests/test_sensor.py
+
+clean:
+	rm -f $(BUILD)/collector $(BUILD)/sensor.bpf.o $(BUILD)/sensor.skel.h \
+		$(BUILD)/vmlinux.h $(BUILD)/sensor.skel.h.tmp $(BUILD)/vmlinux.h.tmp
