@@ -37,6 +37,10 @@ exact cgroup v2 ID; 0 observes all cgroups. This is a raw kernel filter, not
 Docker discovery or container attribution. The tests obtain the ID from the
 running fixture's cgroup directory inode. Descendant cgroups are not
 implicitly included. The collector's own TGID is always excluded.
+The Python supervisor also passes `--exclude-tgid PID` to exclude its own
+storage activity. `--parent-pid PID` requests termination when that supervisor
+dies and rejects a mismatched parent at startup; standalone collection
+does not require either option.
 
 `--ring-bytes BYTES` configures a power-of-two ring size from one memory page
 through 64 MiB (default 1 MiB). `--poll-delay-ms MILLISECONDS` deliberately
@@ -129,4 +133,5 @@ The local run log is `.local-vm/phase1-acceptance.log` (not committed).
 
 This is functional validation on a single-vCPU development VM, not a
 multi-CPU stress benchmark, complete visibility guarantee, or proof of
-blocking. Container attribution and normalized replay belong to Phase 2.
+blocking. Container attribution and normalized replay are provided by the
+[phases 2-4 engine](phases-2-4.md), not by the native collector itself.

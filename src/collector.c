@@ -10,6 +10,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/prctl.h>
 #include <linux/types.h>
 #include <bpf/bpf.h>
 #include <bpf/libbpf.h>
@@ -150,7 +151,8 @@ int main(int argc, char **argv)
     struct sensor_bpf *sensor = NULL;
     struct ring_buffer *buffer = NULL;
     struct sigaction action = { .sa_handler = stop };
-    uint64_t duration = 0, ring_bytes = 1 << 20, delay_ms = 0, cgroup = 0;
+    uint64_t duration = 0, ring_bytes = 1 << 20, delay_ms = 0, cgroup = 0, engine_pid = 0;
+    uint64_t parent_pid = 0;
     uint64_t start, last_health;
     int result = EXIT_FAILURE;
     bool attached = false;
@@ -171,6 +173,12 @@ int main(int argc, char **argv)
         } else if (!strcmp(argv[i], "--cgroup-id")) {
             destination = &cgroup;
             maximum = UINT64_MAX;
+        } else if (!strcmp(argv[i], "--exclude-tgid")) {
+            destination = &engine_pid;
+            maximum = INT_MAX;
+        } else if (!strcmp(argv[i], "--parent-pid")) {
+            destination = &parent_pid;
+            maximum = INT_MAX;
         } else {
             fprintf(stderr, "Unknown option: %s\n", argv[i]);
             return EXIT_FAILURE;
@@ -192,12 +200,23 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
+    if (parent_pid) {
+        if (prctl(PR_SET_PDEATHSIG, SIGTERM)) {
+            perror("Set supervisor death signal");
+            return EXIT_FAILURE;
+        }
+        if ((uint64_t)getppid() != parent_pid) {
+            fprintf(stderr, "Collector supervisor identity changed before startup\n");
+            return EXIT_FAILURE;
+        }
+    }
     sensor = sensor_bpf__open();
     if (!sensor) {
         fprintf(stderr, "Open sensor: %s\n", strerror(errno));
         goto cleanup;
     }
     sensor->rodata->agent_tgid = (__u32)getpid();
+    sensor->rodata->engine_tgid = (__u32)engine_pid;
     sensor->rodata->target_cgroup = cgroup;
     if (bpf_map__set_max_entries(sensor->maps.events, (__u32)ring_bytes) ||
         sensor_bpf__load(sensor)) {

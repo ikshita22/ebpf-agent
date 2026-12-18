@@ -9,7 +9,7 @@ ARCH_INCLUDE := /usr/include/$(shell $(CC) -dumpmachine)
 CFLAGS := -O2 -g -Wall -Wextra -Werror
 LIBBPF := $(shell pkg-config --cflags --libs libbpf)
 
-.PHONY: all clean test
+.PHONY: all clean test test-engine test-service
 all: $(BUILD)/collector
 
 $(BUILD):
@@ -32,6 +32,13 @@ $(BUILD)/collector: src/collector.c include/event.h $(BUILD)/sensor.skel.h
 
 test: all
 	python3 tests/test_sensor.py
+	$(MAKE) test-engine test-service
+
+test-engine:
+	python3 -m unittest discover -s tests -p test_engine.py -v
+
+test-service: all
+	python3 -m unittest discover -s tests -p test_service.py -v
 
 clean:
 	rm -f $(BUILD)/collector $(BUILD)/sensor.bpf.o $(BUILD)/sensor.skel.h \

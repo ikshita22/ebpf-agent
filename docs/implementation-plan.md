@@ -21,9 +21,12 @@ https://github.com/ikshita22/ebpf-agent, with the local project checkout at
 `D:\PROJECTS\ebpf-agent`. Repository and documentation setup do not complete
 Phase 0 by themselves.
 
-Current local progress (2026-12-18): the isolated Linux VM passed the
+Current local progress (2026-12-19): the isolated Linux VM passed the
 [capability gate](linux-vm.md), and the native sensor/collector passed
-[Phase 1 acceptance](phase-1.md). Later phases remain unimplemented.
+[Phase 1 acceptance](phase-1.md). Phases 2-4 now add attributed record/replay,
+a durable standalone service, and immutable trusted profiles with explicit
+approval; see [acceptance and limitations](phases-2-4.md).
+Phases 5-11 remain unimplemented.
 
 ## Delivery rules
 

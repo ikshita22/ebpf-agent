@@ -5,6 +5,7 @@
 #include "event.h"
 
 const volatile __u32 agent_tgid;
+const volatile __u32 engine_tgid;
 const volatile __u64 target_cgroup;
 
 struct {
@@ -35,6 +36,8 @@ static __always_inline struct agent_stats *stats(void)
 static __always_inline bool selected(void)
 {
     if ((__u32)(bpf_get_current_pid_tgid() >> 32) == agent_tgid)
+        return false;
+    if (engine_tgid && (__u32)(bpf_get_current_pid_tgid() >> 32) == engine_tgid)
         return false;
     return !target_cgroup || bpf_get_current_cgroup_id() == target_cgroup;
 }

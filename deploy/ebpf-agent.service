@@ -1,0 +1,29 @@
+[Unit]
+Description=eBPF Agent collector and profiling engine
+After=docker.service
+Wants=docker.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=root
+Group=ebpf-agent
+WorkingDirectory=/opt/ebpf-agent
+ExecStart=/usr/bin/python3 -m agent --database /var/lib/ebpf-agent/agent.sqlite3 run --collector /opt/ebpf-agent/.local-vm/build/collector
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+KillMode=mixed
+StateDirectory=ebpf-agent
+StateDirectoryMode=0750
+UMask=0027
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

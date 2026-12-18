@@ -4,13 +4,18 @@ A host-level Linux container runtime security agent in development. The planned
 system combines eBPF telemetry, per-workload behavioral profiling, anomaly
 detection, controlled adaptation, and narrow policy-based BPF LSM enforcement.
 
-**Status:** The isolated Linux capability gate and Phase 1 sensor acceptance
-have passed locally. The native collector observes `execve`, `openat`, fork,
-and exit, with versioned events and explicit loss counters. Container
-attribution, behavioral detection, adaptation, enforcement, and a dashboard
-are not implemented.
+**Status:** Phases 0-4 have passed their local functional acceptance gates.
+The native collector observes `execve`, `openat`, fork, and exit. A standalone
+Python service adds conservative Docker/cgroup attribution, bounded recording
+and replay, SQLite storage, and per-workload candidate/trusted profiles with
+explicit promotion, rejection, reset, and rollback.
+
+Anomaly detectors, automated drift evaluation/adaptation, risk decisions,
+enforcement, and a dashboard are not implemented. Profile features are not
+anomaly detection, and BPF LSM capability checks are not proof of blocking.
 
 See [Phase 1 build, usage, ABI, and limitations](docs/phase-1.md).
+See [phases 2-4 usage, service setup, retention, and profile controls](docs/phases-2-4.md).
 
 See the [phased implementation plan](docs/implementation-plan.md) for phases
 0-11 and their acceptance gates.
