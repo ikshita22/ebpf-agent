@@ -2,7 +2,9 @@
 
 These phases add a Python 3 standard-library engine over the Phase 1 collector.
 There is no web dependency and no new Python package to install. Detection
-models, risk decisions, enforcement, and a dashboard remain later phases.
+models are separate from this engine: [Phase 5](phase-5.md) provides offline
+Detector A and [Phase 6](phase-6.md) adds contextual Detector B and paired
+comparison. Online risk decisions, enforcement, and a dashboard remain later phases.
 
 ## Run and inspect
 

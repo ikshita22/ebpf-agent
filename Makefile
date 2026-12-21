@@ -8,8 +8,9 @@ CLANG := clang
 ARCH_INCLUDE := /usr/include/$(shell $(CC) -dumpmachine)
 CFLAGS := -O2 -g -Wall -Wextra -Werror
 LIBBPF := $(shell pkg-config --cflags --libs libbpf)
+DETECTOR_PYTHON ?= .local-vm/detector-env/bin/python
 
-.PHONY: all clean test test-engine test-service
+.PHONY: all clean test test-engine test-service test-detector
 all: $(BUILD)/collector
 
 $(BUILD):
@@ -39,6 +40,11 @@ test-engine:
 
 test-service: all
 	python3 -m unittest discover -s tests -p test_service.py -v
+
+test-detector: all
+	$(DETECTOR_PYTHON) -m unittest discover -s tests -p test_detector.py -v
+	$(DETECTOR_PYTHON) -m unittest discover -s tests -p test_comparison.py -v
+	$(DETECTOR_PYTHON) -m unittest discover -s tests -p test_detector_live.py -v
 
 clean:
 	rm -f $(BUILD)/collector $(BUILD)/sensor.bpf.o $(BUILD)/sensor.skel.h \

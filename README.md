@@ -4,18 +4,25 @@ A host-level Linux container runtime security agent in development. The planned
 system combines eBPF telemetry, per-workload behavioral profiling, anomaly
 detection, controlled adaptation, and narrow policy-based BPF LSM enforcement.
 
-**Status:** Phases 0-4 have passed their local functional acceptance gates.
+**Status:** Phases 0-6 have passed their local functional acceptance gates.
 The native collector observes `execve`, `openat`, fork, and exit. A standalone
 Python service adds conservative Docker/cgroup attribution, bounded recording
 and replay, SQLite storage, and per-workload candidate/trusted profiles with
 explicit promotion, rejection, reset, and rollback.
+Offline Detector A adds syscall-only frequency/sequence and Isolation Forest
+scores, independent calibration, versioned models, and deterministic replay.
+Offline Detector B adds bounded context features and a paired, labeled A/B
+comparison harness reporting accuracy metrics and scoring latency.
 
-Anomaly detectors, automated drift evaluation/adaptation, risk decisions,
-enforcement, and a dashboard are not implemented. Profile features are not
-anomaly detection, and BPF LSM capability checks are not proof of blocking.
+Online risk decisions, automated drift evaluation, enforcement, and a dashboard
+are not implemented. The controlled live comparison did not show a decision-level
+advantage for B; these fixtures are not attack-accuracy benchmarks. Offline anomaly scores
+are not proof of an attack, and BPF LSM capability checks are not proof of blocking.
 
 See [Phase 1 build, usage, ABI, and limitations](docs/phase-1.md).
 See [phases 2-4 usage, service setup, retention, and profile controls](docs/phases-2-4.md).
+See [Phase 5 detector training, calibration, replay, and limitations](docs/phase-5.md).
+See [Phase 6 contextual features, paired evaluation, and negative results](docs/phase-6.md).
 
 See the [phased implementation plan](docs/implementation-plan.md) for phases
 0-11 and their acceptance gates.

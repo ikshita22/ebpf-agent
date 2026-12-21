@@ -28,6 +28,24 @@ def main():
     export.add_argument("output")
     replay_command = commands.add_parser("replay")
     replay_command.add_argument("recording")
+    detector = commands.add_parser("detector")
+    detector_commands = detector.add_subparsers(dest="detector_command", required=True)
+    train = detector_commands.add_parser("train")
+    train.add_argument("--training", required=True)
+    train.add_argument("--calibration", required=True)
+    train.add_argument("--workload", required=True)
+    train.add_argument("--model", required=True)
+    train.add_argument("--seed", type=int, default=42)
+    train.add_argument("--false-positive-rate", type=float, default=0.05)
+    train.add_argument("--detector", choices=("A", "B"), default="A")
+    score = detector_commands.add_parser("score")
+    score.add_argument("--recording", required=True)
+    score.add_argument("--model", required=True)
+    comparison = detector_commands.add_parser("compare")
+    comparison.add_argument("--manifest", required=True)
+    comparison.add_argument("--output-directory", required=True)
+    comparison.add_argument("--seed", type=int, default=42)
+    comparison.add_argument("--false-positive-rate", type=float, default=0.05)
     profile = commands.add_parser("profile")
     profile.add_argument("action", choices=("show", "promote", "rollback", "reset", "reject"))
     profile.add_argument("workload")
@@ -46,6 +64,25 @@ def main():
     elif args.command == "replay":
         for record in replay(args.recording):
             print(encode(record))
+    elif args.command == "detector":
+        from .detector import evaluate, fit, load_model, recording, write_model
+        if args.detector_command == "train":
+            model = fit(recording(args.training, args.workload, args.detector),
+                        recording(args.calibration, args.workload, args.detector), args.workload,
+                        args.seed, args.false_positive_rate)
+            write_model(args.model, model)
+            print(encode({"model_id": model["model_id"], "thresholds": model["thresholds"],
+                          "training_windows": len(model["training"]["window_ids"]),
+                          "calibration_windows": len(model["calibration"]["window_ids"])}))
+        elif args.detector_command == "compare":
+            from .comparison import compare
+            report = compare(args.manifest, args.output_directory, args.seed, args.false_positive_rate)
+            print(encode({"window_count": report["window_count"], "metrics": report["metrics"],
+                          "conclusion": report["conclusion"]}))
+        else:
+            model = load_model(args.model)
+            for result in evaluate(model, recording(args.recording, model["workload_id"], model["detector"])):
+                print(encode(result))
     elif args.command == "export":
         uri = Path(args.database).resolve().as_uri() + "?mode=ro"
         descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

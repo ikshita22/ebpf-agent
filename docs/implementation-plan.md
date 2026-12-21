@@ -21,12 +21,16 @@ https://github.com/ikshita22/ebpf-agent, with the local project checkout at
 `D:\PROJECTS\ebpf-agent`. Repository and documentation setup do not complete
 Phase 0 by themselves.
 
-Current local progress (2026-12-19): the isolated Linux VM passed the
+Current local progress (2026-12-22): the isolated Linux VM passed the
 [capability gate](linux-vm.md), and the native sensor/collector passed
 [Phase 1 acceptance](phase-1.md). Phases 2-4 now add attributed record/replay,
 a durable standalone service, and immutable trusted profiles with explicit
 approval; see [acceptance and limitations](phases-2-4.md).
-Phases 5-11 remain unimplemented.
+Phase 5 adds a syscall-only offline baseline and Isolation Forest, independent
+calibration, safe versioned models, and deterministic recording scores;
+see [usage and acceptance](phase-5.md). Phase 6 adds offline contextual Detector B
+and paired labeled A/B reports, including an honest negative live-fixture result;
+see [comparison and limitations](phase-6.md). Phases 7-11 remain unimplemented.
 
 ## Delivery rules
 
